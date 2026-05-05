@@ -1,0 +1,140 @@
+================================================================================
+                    MACRO NEW BUILD MILESTONE TRACKER
+                        QUICK REFERENCE CARD
+================================================================================
+
+RUN THE SYSTEM:
+────────────────────────────────────────────────────────────────────────────
+  python orchestrator.py RangelCTXNewBuildsthismonth1777918610090.csv
+
+OUTPUT LOCATION:
+────────────────────────────────────────────────────────────────────────────
+  All outputs go to: output/ folder in your project directory
+
+VIEW RESULTS:
+────────────────────────────────────────────────────────────────────────────
+  cat output/PLAN_OF_RECORD_*.txt              (talking points)
+  cat output/agent_b_categorized_*.json        (detailed assignments)
+
+THE 8 MILESTONE BUCKETS:
+────────────────────────────────────────────────────────────────────────────
+  1. INS (A)            - Waiting on power
+  2. Telco Ready (A)    - Power delivered
+  3. Cable Placed (A)   - Cable in place
+  4. RTC Pending        - Ready to construct
+  5. Construction       - Building underway      <<< Your projects (10)
+  6. Transport          - Transport in progress  <<< Your projects (16)
+  7. QC/Integration     - Final validation
+  8. Complete           - Live
+
+HOW PROJECTS GET ASSIGNED:
+────────────────────────────────────────────────────────────────────────────
+  System checks these dates from your CSV (in order):
+
+  1. Inservice Activation (A) filled? → COMPLETE
+  2. Quality Check Complete + Integration Completed (A)? → QC/INTEGRATION
+  3. Transport Completed (A) filled? → QC/INTEGRATION or TRANSPORT
+  4. Physical Construction Completed (A) filled? → TRANSPORT
+  5. Construction Started (A) filled? → CONSTRUCTION
+  6. Cable Placed (A) filled? → RTC_PENDING
+  7. Telco Ready (A) filled? → CABLE_PLACED_A or TELCO_READY_A
+  8. Power Delivered (A) filled? → TELCO_READY_A
+  9. Nothing → INS_A (initial stage)
+
+YOUR CURRENT STATUS (26 Projects):
+────────────────────────────────────────────────────────────────────────────
+  ✓ Construction:       10 projects (actively building)
+  ✓ Transport:          16 projects (transport in progress)
+  ✗ Blockers:           None (all projects progressing)
+  ✓ Total:              26 projects
+
+EXAMPLE PROJECT:
+────────────────────────────────────────────────────────────────────────────
+  Site: PLEASANT_FARMS
+  FUZE ID: 17240584
+  Status: Cnstr and Trnsp
+  Bucket: Construction
+
+  (This project has Construction Started date, so it's in the Construction
+   bucket until Physical Construction Completed date is filled)
+
+EXAMPLE PROJECT (FURTHER ALONG):
+────────────────────────────────────────────────────────────────────────────
+  Site: REAGAN_CR_177 (from your first row)
+  Status: Cnstr Cmplt - Pending Trnsp
+  Bucket: Transport
+
+  (This project has both construction dates filled, so it's now waiting
+   for Transport Completed date)
+
+TALKING POINTS (FROM PLAN OF RECORD):
+────────────────────────────────────────────────────────────────────────────
+  "We're managing 26 Macro New Build projects.
+
+   All are in execution phases:
+   - 10 projects actively in construction
+   - 16 projects in transport phase
+
+   No critical blockers currently.
+   All projects progressing on schedule."
+
+FILES CREATED AFTER RUN:
+────────────────────────────────────────────────────────────────────────────
+  agent_a_normalized_*.json     - Extracted & normalized milestone dates
+  agent_b_categorized_*.json    - Projects assigned to buckets
+  agent_c_dashboard_*.json      - Data ready for dashboarding
+  PLAN_OF_RECORD_*.txt          - Executive summary for stakeholders
+
+COMMON COMMANDS:
+────────────────────────────────────────────────────────────────────────────
+  Run pipeline:
+    python orchestrator.py RangelCTXNewBuildsthismonth1777918610090.csv
+
+  View summary:
+    cat output/PLAN_OF_RECORD_*.txt
+
+  View projects in Construction bucket:
+    grep -A 5 '"Construction"' output/agent_b_categorized_*.json
+
+  Count projects per bucket:
+    python -m json.tool output/agent_b_categorized_*.json | grep '"count"'
+
+MILESTONES TRACKED (YOUR CSV COLUMNS):
+────────────────────────────────────────────────────────────────────────────
+  Power Delivered (A)               - Power milestone
+  Telco Ready (A)                   - Telco readiness
+  Cable Placed (A)                  - Cable placement
+  Construction Started (A)          - Build start
+  Physical Construction Completed (A) - Build complete
+  Transport Completed (A)           - Transport complete
+  Quality Check Complete            - QC pass
+  Integration Completed (A)         - Integration done
+  Inservice Activation (A)          - Site live
+
+TIPS:
+────────────────────────────────────────────────────────────────────────────
+  • Run weekly as your data updates
+  • Each run creates dated outputs (won't overwrite previous)
+  • Share PLAN_OF_RECORD_*.txt with stakeholders
+  • Use agent_b_categorized_*.json for detailed project-level analysis
+  • No configuration needed - works with your CSV as-is
+
+TROUBLESHOOTING:
+────────────────────────────────────────────────────────────────────────────
+  "ModuleNotFoundError"    → Install Python 3.7+ (pip install)
+  "File not found"         → Check CSV path is correct
+  "0 projects"             → Check CSV has data (not just headers)
+  No output files          → Check you have write permissions to output/
+  Date errors              → CSV might have different date format
+
+CONTACT / HELP:
+────────────────────────────────────────────────────────────────────────────
+  Read: START_HERE_REWORKED.md (for your data)
+  Read: README_ACTUAL_DATA.md (detailed explanation)
+  Read: REWORK_COMPLETE.md (what changed)
+
+================================================================================
+Last Updated: 2026-05-04
+System Status: Production Ready
+Tested With: 26 Macro New Build projects
+================================================================================
